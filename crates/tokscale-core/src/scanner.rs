@@ -87,6 +87,7 @@ pub struct ScanResult {
     pub goose_db: Option<PathBuf>,
     pub zed_db: Option<PathBuf>,
     pub kiro_db: Option<PathBuf>,
+    pub crabcode_db: Option<PathBuf>,
     pub crush_dbs: Vec<CrushDbSource>,
     /// Path to the OpenCode legacy JSON directory (for migration cache stat checks)
     pub opencode_json_dir: Option<PathBuf>,
@@ -103,6 +104,7 @@ impl Default for ScanResult {
             goose_db: None,
             zed_db: None,
             kiro_db: None,
+            crabcode_db: None,
             crush_dbs: Vec::new(),
             opencode_json_dir: None,
         }
@@ -722,6 +724,7 @@ fn scan_all_clients_with_env_strategy_inner(
                 | ClientId::Codebuff
                 | ClientId::Kimi
                 | ClientId::Gjc
+                | ClientId::Crabcode
         ) {
             continue;
         }
@@ -1120,6 +1123,24 @@ fn scan_all_clients_with_env_strategy_inner(
 
         for root in codebuff_roots {
             push_unique_scan_task(&mut tasks, &mut seen_scan_roots, ClientId::Codebuff, root);
+        }
+    }
+
+    if enabled.contains(&ClientId::Crabcode) {
+        // Crabcode stores sessions in a SQLite database.
+        // Primary path: $XDG_STATE_HOME/crabcode/data.db or ~/.local/state/crabcode/data.db
+        let crabcode_db_path = if use_env_roots {
+            let custom = std::env::var("XDG_STATE_HOME")
+                .ok()
+                .filter(|v| !v.trim().is_empty())
+                .map(|v| PathBuf::from(v.trim()).join("crabcode/data.db"))
+                .filter(|p| p.is_file());
+            custom.unwrap_or_else(|| PathBuf::from(format!("{}/.local/state/crabcode/data.db", home_dir)))
+        } else {
+            PathBuf::from(format!("{}/.local/state/crabcode/data.db", home_dir))
+        };
+        if crabcode_db_path.is_file() {
+            result.crabcode_db = Some(crabcode_db_path);
         }
     }
 

@@ -9,6 +9,7 @@ pub mod cline;
 pub mod codebuff;
 pub mod codex;
 pub mod copilot;
+pub mod crabcode;
 pub mod crush;
 pub mod cursor;
 pub mod droid;

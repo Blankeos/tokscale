@@ -838,6 +838,7 @@ pub enum ClientFilter {
     Cline,
     Gjc,
     Grok,
+    Crabcode,
     Synthetic,
 }
 
@@ -875,6 +876,7 @@ impl ClientFilter {
             Self::Cline => "cline",
             Self::Gjc => "gjc",
             Self::Grok => "grok",
+            Self::Crabcode => "crabcode",
             Self::Synthetic => "synthetic",
         }
     }
@@ -915,6 +917,7 @@ impl ClientFilter {
             Self::Cline => Some(ClientId::Cline),
             Self::Gjc => Some(ClientId::Gjc),
             Self::Grok => Some(ClientId::Grok),
+            Self::Crabcode => Some(ClientId::Crabcode),
             Self::Synthetic => None,
         }
     }
@@ -952,6 +955,7 @@ impl ClientFilter {
             ClientId::Cline => Self::Cline,
             ClientId::Gjc => Self::Gjc,
             ClientId::Grok => Self::Grok,
+            ClientId::Crabcode => Self::Crabcode,
         }
     }
 
@@ -1061,6 +1065,8 @@ pub struct ClientFlags {
     #[arg(long, hide = true)]
     pub grok: bool,
     #[arg(long, hide = true)]
+    pub crabcode: bool,
+    #[arg(long, hide = true)]
     pub synthetic: bool,
 }
 
@@ -1132,7 +1138,7 @@ fn build_client_filter_with_defaults(
         }
     }
 
-    let legacy: [(bool, ClientFilter); 29] = [
+            let legacy: [(bool, ClientFilter); 30] = [
         (flags.opencode, ClientFilter::Opencode),
         (flags.claude, ClientFilter::Claude),
         (flags.codex, ClientFilter::Codex),
@@ -1161,7 +1167,8 @@ fn build_client_filter_with_defaults(
         (flags.cline, ClientFilter::Cline),
         (flags.gjc, ClientFilter::Gjc),
         (flags.grok, ClientFilter::Grok),
-        (flags.synthetic, ClientFilter::Synthetic),
+            (flags.crabcode, ClientFilter::Crabcode),
+            (flags.synthetic, ClientFilter::Synthetic),
     ];
 
     let mut legacy_used: Vec<&'static str> = Vec::new();
@@ -5943,6 +5950,7 @@ mod tests {
             cline: true,
             gjc: true,
             grok: true,
+            crabcode: true,
             synthetic: true,
             ..ClientFlags::default()
         };

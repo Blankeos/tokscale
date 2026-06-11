@@ -1340,6 +1340,18 @@ fn parse_all_messages_with_pricing_with_env_strategy(
         all_messages.extend(crush_messages);
     }
 
+    // Crabcode: SQLite database
+    if let Some(db_path) = &scan_result.crabcode_db {
+        let crabcode_messages: Vec<UnifiedMessage> = sessions::crabcode::parse_crabcode_sqlite(db_path)
+            .into_iter()
+            .map(|mut msg| {
+                apply_pricing_if_available(&mut msg, pricing);
+                msg
+            })
+            .collect();
+        all_messages.extend(crabcode_messages);
+    }
+
     let antigravity_messages: Vec<UnifiedMessage> = scan_result
         .get(ClientId::Antigravity)
         .par_iter()
@@ -2509,6 +2521,20 @@ pub fn parse_local_clients(options: LocalParseOptions) -> Result<ParsedMessages,
     let crush_count = summed_parsed_message_count(&crush_msgs);
     counts.set(ClientId::Crush, crush_count);
     messages.extend(crush_msgs);
+
+    // Crabcode: SQLite database
+    let crabcode_msgs: Vec<ParsedMessage> = std::iter::once(scan_result.crabcode_db.as_deref())
+        .flatten()
+        .flat_map(|db_path| {
+            sessions::crabcode::parse_crabcode_sqlite(db_path)
+                .into_iter()
+                .map(|msg| unified_to_parsed(&msg))
+                .collect::<Vec<_>>()
+        })
+        .collect();
+    let crabcode_count = summed_parsed_message_count(&crabcode_msgs);
+    counts.set(ClientId::Crabcode, crabcode_count);
+    messages.extend(crabcode_msgs);
 
     let antigravity_msgs: Vec<ParsedMessage> = scan_result
         .get(ClientId::Antigravity)
